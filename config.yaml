@@ -16,16 +16,15 @@ rutas:
 
   # Datasets
   isic2018:
-    train_imagenes: "isic2018/train/images"
-    train_mascaras: "isic2018/train/masks"
-    val_imagenes:   "isic2018/val/images"
-    val_mascaras:   "isic2018/val/masks"
-    test_imagenes:  "isic2018/test/images"
-    test_mascaras:  "isic2018/test/masks"
+    train_imagenes: "ISIC2018_Task1-2_Training_Input"
+    train_mascaras: "ISIC2018_Task1_Training_GroundTruth"
+    val_imagenes:   "ISIC2018_Task1-2_Validation_Input"
+    val_mascaras:   "ISIC2018_Task1_Validation_GroundTruth"
+    test_imagenes:  "ISIC2018_Task1-2_Test_Input"
+    test_mascaras:  "ISIC2018_Task1_Test_GroundTruth"
 
   ph2:
-    test_imagenes:  "ph2/images"
-    test_mascaras:  "ph2/masks"
+    dir_raiz: "PH2 Dataset images"   # carpeta raíz con subcarpetas IMD***
 
   # Salidas
   checkpoints:  "./checkpoints"
