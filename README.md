@@ -116,8 +116,7 @@ Ver `notebooks/MBS_Kaggle_setup.py` para instrucciones celda por celda.
 
 ```
 Sánchez-Jiménez E., Hernández Y., et al.
-"Segmentation-Centric Mutual Bootstrapping with Cross-Network Feature
-Reweighting for Dermoscopic Lesion Boundary Refinement"
+"Segmentation-Centric Mutual Bootstrapping with Cross-Network Feature Reweighting for Dermoscopic Lesion Boundary Refinement"
 Submitted to MDPI, 2026.
 ```
 
