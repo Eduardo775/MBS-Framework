@@ -53,15 +53,24 @@ pip install -r requirements.txt
 
 ```
 data/
-  ISIC2018/
-    train/images/   train/masks/     # 2,594 imágenes
-    val/images/     val/masks/       # 100 imágenes
-    test/images/    test/masks/      # 1,000 imágenes
-  PH2/
-    images/         masks/           # 200 imágenes
+  ISIC2018_Task1-2_Training_Input/        # imágenes train  (2,594)
+  ISIC2018_Task1_Training_GroundTruth/    # máscaras train  (2,594)
+  ISIC2018_Task1-2_Validation_Input/      # imágenes val    (100)
+  ISIC2018_Task1_Validation_GroundTruth/  # máscaras val    (100)
+  ISIC2018_Task1-2_Test_Input/            # imágenes test   (1,000)
+  ISIC2018_Task1_Test_GroundTruth/        # máscaras test   (1,000)
+  PH2Dataset/
+    IMD002/
+      IMD002_Dermoscopic_Image/           # imagen (.bmp)
+      IMD002_lesion/                      # máscara (.bmp)
+    IMD003/
+    ...                                   # 200 casos total
 ```
 
-Ajustar rutas en `config.yaml` → `rutas.datos_raiz`.
+Ajustar `rutas.datos_raiz` en `config.yaml` según entorno:
+- **Kaggle:** `/kaggle/working/data`
+- **Drive:**  `/content/drive/MyDrive/MBS_Framework/data`
+- **Local:**  ruta absoluta en tu Mac
 
 ---
 
@@ -138,3 +147,6 @@ Submitted to MDPI, 2026.
 | r (MFR) | 16 |
 | C_c (MFR) | 256 |
 | C_e (MFR) | 1024 |
+
+
+
