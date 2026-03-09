@@ -1,0 +1,243 @@
+# =============================================================================
+# config.yaml — Configuración central del MBS-Framework
+# =============================================================================
+# Todos los hiperparámetros y rutas del pipeline de investigación.
+# Modificar este archivo para reproducir experimentos o realizar ablation study.
+# Referencia: Tabla 3 del paper (Hyperparameter configuration).
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# RUTAS DEL PROYECTO
+# -----------------------------------------------------------------------------
+rutas:
+  # Directorio raíz de los datos (ajustar según entorno)
+  datos_raiz: "/kaggle/input"                  # Kaggle
+  # datos_raiz: "/content/drive/MyDrive/MBS_Framework/data"  # Colab/Drive
+
+  # Datasets
+  isic2018:
+    train_imagenes: "ISIC2018_Task1-2_Training_Input"
+    train_mascaras: "ISIC2018_Task1_Training_GroundTruth"
+    val_imagenes:   "ISIC2018_Task1-2_Validation_Input"
+    val_mascaras:   "ISIC2018_Task1_Validation_GroundTruth"
+    test_imagenes:  "ISIC2018_Task1-2_Test_Input"
+    test_mascaras:  "ISIC2018_Task1_Test_GroundTruth"
+
+  ph2:
+    dir_raiz: "PH2Dataset"            # carpeta raíz con subcarpetas IMD***
+
+  # Salidas
+  checkpoints:  "./checkpoints"
+  resultados:   "./results"
+  figuras:      "./results/figures"
+  tablas:       "./results/tables"
+  logs:         "./logs"
+
+
+# -----------------------------------------------------------------------------
+# PREPROCESAMIENTO
+# -----------------------------------------------------------------------------
+preprocesamiento:
+  # Resolución de entrada (Sección 3.2.1 del paper)
+  altura: 192
+  ancho:  256
+
+  # Normalización ImageNet
+  media:       [0.485, 0.456, 0.406]
+  desviacion:  [0.229, 0.224, 0.225]
+
+  # Umbral para binarización de Mc (Ec. 2 del paper)
+  umbral_mascara: 0.5
+
+
+# -----------------------------------------------------------------------------
+# AUGMENTACIÓN (Tabla 1 del paper)
+# -----------------------------------------------------------------------------
+augmentacion:
+  volteo_horizontal:
+    probabilidad: 0.5
+
+  shift_scale_rotate:
+    escala:      0.1
+    desplazamiento: 0.1
+    rotacion:    180
+    probabilidad: 1.0
+
+  pad_if_needed:
+    modo_borde:  4              # cv2.BORDER_REFLECT_101
+    probabilidad: 0.5
+
+  random_crop:
+    probabilidad: 1.0
+
+  clahe:
+    limite_clip:  4.0
+    grid_tile:    [8, 8]
+    probabilidad: 0.9
+
+  brillo_gamma:
+    limite_gamma: [80, 120]
+    probabilidad: 0.9
+
+  sharpen:
+    alpha:        [0.2, 0.5]
+    claridad:     [0.5, 1.0]
+    probabilidad: 0.9
+
+  blur:
+    limite_blur:  3
+    probabilidad: 0.9
+
+  hue_saturation_value:
+    hue:        20
+    saturacion: 30
+    valor:      20
+    probabilidad: 0.9
+
+
+# -----------------------------------------------------------------------------
+# ARQUITECTURA (Sección 3.3 del paper)
+# -----------------------------------------------------------------------------
+arquitectura:
+  # Coarse-SN (Sección 3.3.1)
+  coarse_sn:
+    backbone:         "resnet50"
+    pesos:            "imagenet"
+    canales_entrada:  3
+    output_stride:    16
+    clases:           1
+
+  # Enhanced-SN (Sección 3.3.2)
+  enhanced_sn:
+    backbone:         "resnet50"
+    pesos:            "imagenet"
+    canales_entrada:  4           # I (3ch) + Mc (1ch)
+    clases:           1
+
+  # MFR — Mutual Feature Reweighting (Sección 3.3.3)
+  mfr:
+    canales_coarse:   256         # C_c: canales decoder Coarse-SN @ H/16×W/16
+    canales_enhanced: 1024        # C_e: canales decoder Enhanced-SN @ H/16×W/16
+    ratio_reduccion:  16          # r: bottleneck ratio SE-block (Ec. 8)
+
+
+# -----------------------------------------------------------------------------
+# FUNCIÓN DE PÉRDIDA (Sección 3.3.4, Tabla 3)
+# -----------------------------------------------------------------------------
+perdida:
+  # Pesos de cada término (Ec. 11)
+  lambda_dice: 1.0
+  lambda_rank: 0.05
+
+  # Balance coarse vs refinement (Ec. 16)
+  alpha: 0.4                      # 0.4 → 60% peso a Enhanced-SN
+
+  # Top-K Rank Loss (Ec. 13-14)
+  fraccion_k:  30                # K=30 píxeles absolutos por clase (paper)
+  margen:      0.3                # m: margen de separación (Xie et al. 2020)
+
+
+# -----------------------------------------------------------------------------
+# ENTRENAMIENTO (Sección 4.1, Tabla 3)
+# -----------------------------------------------------------------------------
+entrenamiento:
+  epocas:           100
+  batch_size:       16
+  num_workers:      4             # Para T4 x2 en Kaggle
+  pin_memory:       true
+
+  # Optimizador Adam
+  lr_inicial:       1.0e-4
+  weight_decay:     1.0e-5
+
+  # Scheduler: CosineAnnealingLR
+  scheduler:
+    tipo:           "cosine"
+    T_max:          100           # Igual al número de épocas
+
+  # Early stopping
+  paciencia:        20            # Épocas sin mejora en val loss
+
+  # Gradient clipping — estabiliza oscilaciones en validación
+  grad_clip:        1.0
+
+  # Mixed precision (aprovecha Tensor Cores T4)
+  mixed_precision:  true
+
+  # Guardar checkpoint cada N épocas
+  guardar_cada:     5
+
+  # Semilla para reproducibilidad
+  semilla:          42
+
+
+# -----------------------------------------------------------------------------
+# EVALUACIÓN (Sección 4.3)
+# -----------------------------------------------------------------------------
+evaluacion:
+  batch_size:       8             # Inferencia con batch más pequeño
+  umbral_binario:   0.5           # Para convertir Pr a máscara binaria
+
+  # Métricas a calcular
+  metricas:
+    - "dice"
+    - "iou"
+    - "accuracy"
+    - "sensitivity"
+    - "specificity"
+    - "hausdorff"
+    - "asd"
+
+  # Test estadístico (Tabla 9)
+  wilcoxon:
+    alpha: 0.05                   # Nivel de significancia
+
+
+# -----------------------------------------------------------------------------
+# LOGGING (WandB + CSV)
+# -----------------------------------------------------------------------------
+logging:
+  usar_wandb:       true
+  proyecto:         "MBS-Framework"
+  entidad:          ""            # Tu usuario de WandB
+  nombre_run:       "full_model"
+  guardar_csv:      true
+
+
+# -----------------------------------------------------------------------------
+# MULTI-GPU (T4 x2 en Kaggle)
+# -----------------------------------------------------------------------------
+gpu:
+  usar_multi_gpu:   true
+  dispositivo:      "cuda"
+
+
+# -----------------------------------------------------------------------------
+# ABLATION STUDY (Tablas 7 y 8)
+# -----------------------------------------------------------------------------
+ablation:
+  # Variantes para Tabla 7 (componentes)
+  variantes_componentes:
+    - nombre: "Base"
+      usar_mfr:         false
+      usar_hybrid_loss: false
+    - nombre: "Base+MFR"
+      usar_mfr:         true
+      usar_hybrid_loss: false
+    - nombre: "Base+HybridLoss"
+      usar_mfr:         false
+      usar_hybrid_loss: true
+    - nombre: "Full"
+      usar_mfr:         true
+      usar_hybrid_loss: true
+
+  # Variantes para Tabla 8 (sensibilidad α y K)
+  variantes_alpha:
+    - 0.3
+    - 0.4     # ← seleccionado
+    - 0.5
+
+  variantes_k:
+    - 0.05
+    - 0.10    # ← seleccionado
+    - 0.15
