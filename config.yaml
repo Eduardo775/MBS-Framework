@@ -148,12 +148,12 @@ entrenamiento:
 
   # Optimizador Adam
   lr_inicial:       1.0e-4
-  weight_decay:     1.0e-5
+  weight_decay:     1e-6
 
   # Scheduler: CosineAnnealingLR
   scheduler:
     tipo:           "cosine"
-    T_max:          100           # Igual al número de épocas
+    T_max:          50           # Igual al número de épocas
 
   # Early stopping
   paciencia:        20            # Épocas sin mejora en val loss
@@ -175,7 +175,7 @@ entrenamiento:
 # EVALUACIÓN (Sección 4.3)
 # -----------------------------------------------------------------------------
 evaluacion:
-  batch_size:       8             # Inferencia con batch más pequeño
+  batch_size:       16             # Inferencia con batch más pequeño
   umbral_binario:   0.5           # Para convertir Pr a máscara binaria
 
   # Métricas a calcular
