@@ -101,7 +101,7 @@ class TopKRankLoss(nn.Module):
         margen (float): Margen de separación m. Default: 0.3 (Xie et al. 2020).
 
     Ejemplo:
-        >>> loss = TopKRankLoss(fraccion_k=0.1, margen=0.3)
+        >>> loss = TopKRankLoss(fraccion_k=30, margen=0.3)
         >>> pred   = torch.sigmoid(torch.randn(2, 1, 192, 256))
         >>> target = torch.randint(0, 2, (2, 1, 192, 256)).float()
         >>> valor  = loss(pred, target)
@@ -203,7 +203,7 @@ class HybridLoss(nn.Module):
         cfg = config['perdida']
 
         self.lambda_dice = cfg['lambda_dice']   # 1.0
-        self.lambda_rank = cfg['lambda_rank']   # 0.5
+        self.lambda_rank = cfg['lambda_rank']   # 0.05
 
         self.dice_loss = DiceLoss(epsilon=1e-6)
         self.rank_loss = TopKRankLoss(
